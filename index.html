@@ -469,6 +469,17 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* Personalized guest name (from ?invitationto=...) */
+    .guest-invite { display: none; }
+    .guest-invite.has-guest { display: block; }
+    .guest-name-curtain {
+      background: rgba(250, 248, 243, 0.94);
+      border: 1px solid rgba(111, 130, 106, 0.28);
+      box-shadow: 0 8px 24px rgba(43, 51, 44, 0.16);
+      max-width: min(86vw, 340px);
+      word-break: break-word;
+    }
   </style>
 </head>
 
@@ -546,6 +557,12 @@
         </p>
       </div>
 
+      <!-- Personalized guest line (filled from ?invitationto=) -->
+      <div id="guest-curtain" class="guest-invite guest-name-curtain rounded-2xl px-5 py-2.5 mb-5 text-center">
+        <span class="block font-sans text-[10px] tracking-[0.26em] uppercase text-inkMuted">Invitation to</span>
+        <span id="guest-curtain-name" class="block font-serif italic text-2xl sm:text-3xl text-sageDeep leading-tight mt-0.5"></span>
+      </div>
+
       <!-- Clean Inviting Pill Button -->
       <button
         id="open-curtains-btn"
@@ -607,6 +624,11 @@
       <p class="font-sans text-[11px] tracking-[0.26em] uppercase text-sageDeep/85 mb-4">
         || Sri Ganeshaya Namah ||
       </p>
+
+      <div id="guest-hero" class="guest-invite mb-6">
+        <span class="block font-sans text-[10px] tracking-[0.26em] uppercase text-inkMuted">Dear</span>
+        <span id="guest-hero-name" class="block font-serif italic text-3xl sm:text-4xl text-clay leading-tight mt-1 break-words"></span>
+      </div>
 
       <p class="font-serif italic text-lg sm:text-xl text-inkMuted leading-relaxed max-w-xs sm:max-w-sm mx-auto mb-10">
         Together with our families, we warmly invite you to celebrate the wedding of
@@ -1580,6 +1602,26 @@
           }
         }, 180);
       });
+    })();
+  </script>
+  <script>
+    // Read ?invitationto=Name from the URL and show it on the first screens
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var name = null;
+        params.forEach(function (v, k) {
+          if (k.toLowerCase() === 'invitationto' && name === null) name = v;
+        });
+        name = (name || '').replace(/\+/g, ' ').trim().slice(0, 80);
+        if (!name) return;
+        ['curtain', 'hero'].forEach(function (p) {
+          var box = document.getElementById('guest-' + p);
+          var txt = document.getElementById('guest-' + p + '-name');
+          if (box && txt) { txt.textContent = name; box.classList.add('has-guest'); }
+        });
+        document.title = 'Invitation to ' + name + ' | Sai Kishore & Santhoshi Gayithri';
+      } catch (e) {}
     })();
   </script>
 </body>
